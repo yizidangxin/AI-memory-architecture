@@ -15,6 +15,9 @@
 - **替换通配 import**：16 个源文件原有的 `core.*` 通配 import 共引入 319 处无用类引用，改为按实际使用生成显式 import。
 - **统一运行时消息语言**：`MemoryStore` / `MemoryManager` / `SessionDigest` 的异常与报告字符串原为中文，与其余英文接口不一致，已统一为英文。
 - **补充中继测试**：`RelayService` 原覆盖率 27.3%，新增 `RelayServiceTest` 覆盖全部拒绝分支，现为 100%。
+- **修复验收脚本的覆盖率口径**：`acceptance.ps1` 原先删除 surefire 产出的 `jacoco.exec`，改用硬编码的四个类重新测量，导致清单外的测试不被计入（新增 `RelayServiceTest` 后即漏报）。现改为直接使用 `pom.xml` 绑定的 JaCoCo 数据，两条门禁口径统一。
+- **示例可运行**：新增 `examples` Maven profile 编译 `integration/`；此前文档给出的运行命令会抛 `ClassNotFoundException`。
+- **脚本 Maven 解析**：`verify.ps1` / `acceptance.ps1` 支持 `MAVEN_HOME` / `M2_HOME` 回退，不再强制要求 `mvn` 在 `PATH` 上。
 - 测试 23 项全部通过；核心行覆盖 88.53%，`core.rules` 分支覆盖 80.46%。
 
 ### 不兼容变更

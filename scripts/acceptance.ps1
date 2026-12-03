@@ -16,38 +16,33 @@ try {
     # Canonical test reports live under target/surefire-reports; drop any stale duplicate copy.
     Remove-Item -Recurse -Force (Join-Path $reportsDir 'surefire') -ErrorAction SilentlyContinue
     $mvnCommand = Get-Command mvn -ErrorAction SilentlyContinue
-    if (-not $mvnCommand) { throw 'Maven 3.9+ is required (or place it on PATH).' }
-    $mvn = $mvnCommand.Source
+    $mvn = if ($mvnCommand) { $mvnCommand.Source } else { $null }
+    if (-not $mvn) {
+        foreach ($mavenRoot in @($env:MAVEN_HOME, $env:M2_HOME)) {
+            if (-not $mavenRoot) { continue }
+            $cmd = Join-Path $mavenRoot 'bin/mvn.cmd'
+            $sh = Join-Path $mavenRoot 'bin/mvn'
+            if (Test-Path $cmd) { $mvn = $cmd; break }
+            if (Test-Path $sh) { $mvn = $sh; break }
+        }
+    }
+    if (-not $mvn) { throw 'Maven 3.9+ is required. Add mvn to PATH or set MAVEN_HOME.' }
     & $mvn -q clean verify *> (Join-Path $reportsDir 'maven-verify.log')
     $mavenExit = $LASTEXITCODE
     if ($mavenExit -ne 0) { throw "mvn clean verify failed; see build/reports/maven-verify.log (exit $mavenExit)." }
 
     $repo = Join-Path $env:USERPROFILE '.m2/repository'
     $gson = Join-Path $repo 'com/google/code/gson/gson/2.15.0/gson-2.15.0.jar'
-    $agent = Join-Path $repo 'org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar'
-    if (-not (Test-Path $agent)) {
-        # A clean verify does not resolve the JaCoCo runtime agent, so fetch it once (pinned version).
-        New-Item -ItemType Directory -Force (Split-Path -Parent $agent) | Out-Null
-        Invoke-WebRequest -Uri 'https://repo1.maven.org/maven2/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar' -OutFile $agent -UseBasicParsing
-    }
+    if (-not (Test-Path $gson)) { throw 'gson-2.15.0.jar is missing; run mvn clean verify first.' }
     $java = (Get-Command java -ErrorAction Stop).Source
-    $allJars = Get-ChildItem $repo -Recurse -Filter '*.jar' | ForEach-Object { $_.FullName }
-    $testClasspath = @((Join-Path $root 'target/classes'), (Join-Path $root 'target/test-classes')) + $allJars
-    $testClasspathText = $testClasspath -join ';'
-    $execFile = 'target/jacoco.exec'
-    Remove-Item -LiteralPath $execFile -Force -ErrorAction SilentlyContinue
-    foreach ($entry in @(
-        @{ Class = 'core.api.AcceptanceContractTest'; Args = @() },
-        @{ Class = 'RuleLifecycleTest'; Args = @() },
-        @{ Class = 'StoreReliabilityTest'; Args = @() },
-        @{ Class = 'core.api.MemoryTest'; Args = @('build/acceptance-data') }
-    )) {
-        # Use a relative destfile: Java's agent option parser on Windows mishandles a Unicode absolute path.
-        $agentArg = "-javaagent:$agent=destfile=$execFile,append=true"
-        & $java $agentArg '-XX:ActiveProcessorCount=4' '-Xmx256m' '-cp' $testClasspathText $entry.Class @($entry.Args) *> (Join-Path $reportsDir ("coverage-" + $entry.Class + '.log'))
-        if ($LASTEXITCODE -ne 0) { throw "$($entry.Class) coverage harness failed; see build/reports/coverage-$($entry.Class).log." }
-    }
+    # Coverage comes from the surefire run bound to jacoco:prepare-agent in pom.xml, so every
+    # JUnit test is measured. Do not delete target/jacoco.exec here and do not re-run a
+    # hand-maintained list of classes: a test added outside that list would silently lose its
+    # coverage and the gate would under-report.
+    $execFile = Join-Path $root 'target/jacoco.exec'
+    if (-not (Test-Path $execFile)) { throw 'No JaCoCo execution data; did mvn clean verify run the tests?' }
 
+    # Integration examples run outside the measurement: they are demos, not library code.
     $integrationClasses = Join-Path $root 'target/integration-classes'
     New-Item -ItemType Directory -Force $integrationClasses | Out-Null
     & javac -encoding UTF-8 -cp "$(Join-Path $root 'target/classes');$gson" -d $integrationClasses integration/FakeServerAdapter.java integration/PerformanceBenchmark.java

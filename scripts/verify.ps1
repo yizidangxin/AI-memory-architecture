@@ -20,9 +20,19 @@ try {
         if ($LASTEXITCODE -ne 0) { Write-Host 'backup failed; aborting verify.' -ForegroundColor Red; exit 1 }
     }
 
+    # Resolve Maven from PATH, then from a MAVEN_HOME/M2_HOME install.
     $mvnCommand = Get-Command mvn -ErrorAction SilentlyContinue
-    if (-not $mvnCommand) { throw 'Maven 3.9+ not found on PATH.' }
-    $mvn = $mvnCommand.Source
+    $mvn = if ($mvnCommand) { $mvnCommand.Source } else { $null }
+    if (-not $mvn) {
+        foreach ($mavenRoot in @($env:MAVEN_HOME, $env:M2_HOME)) {
+            if (-not $mavenRoot) { continue }
+            $cmd = Join-Path $mavenRoot 'bin/mvn.cmd'
+            $sh = Join-Path $mavenRoot 'bin/mvn'
+            if (Test-Path $cmd) { $mvn = $cmd; break }
+            if (Test-Path $sh) { $mvn = $sh; break }
+        }
+    }
+    if (-not $mvn) { throw 'Maven 3.9+ not found. Add mvn to PATH or set MAVEN_HOME.' }
 
     $log = Join-Path $reportsDir 'mvn-quick.log'
     & $mvn -q clean verify *> $log
