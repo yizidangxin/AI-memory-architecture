@@ -12,7 +12,10 @@
 - **删除冗余交付文件**：`ACCEPTANCE-REPORT.md`、`TEST-REPORT.md`、`PERFORMANCE-REPORT.md`、`DELIVERY-CHECKLIST.md`、`改造说明.md`、`工程说明.txt`、`README_原版.md`、vendored `build-dependency-gson-2.15.0.jar`，以及 `build/`、`target/` 构建产物。
 - **脚本去本地依赖**：`verify.ps1` / `acceptance.ps1` / `inspect.ps1` 不再依赖 `build/tools` 与 `build/m2`，改为 `PATH` 上的 Maven 与 `~/.m2/repository`。
 - **README 重写**：改为纯技术文档，含架构摘要、构建、运行、接入方案与基本使用流程。
-- 测试 21 项全部通过；核心行覆盖 87.88%，`core.rules` 分支覆盖 81.18%。
+- **替换通配 import**：16 个源文件原有的 `core.*` 通配 import 共引入 319 处无用类引用，改为按实际使用生成显式 import。
+- **统一运行时消息语言**：`MemoryStore` / `MemoryManager` / `SessionDigest` 的异常与报告字符串原为中文，与其余英文接口不一致，已统一为英文。
+- **补充中继测试**：`RelayService` 原覆盖率 27.3%，新增 `RelayServiceTest` 覆盖全部拒绝分支，现为 100%。
+- 测试 23 项全部通过；核心行覆盖 88.53%，`core.rules` 分支覆盖 80.46%。
 
 ### 不兼容变更
 

@@ -100,7 +100,7 @@ DRAFT → ACTIVE → RETIRED
 mvn clean verify
 ```
 
-产物：`target/memory-library-3.0.0.jar`（65 个 `core/*` class + `memory.properties`）。
+产物：`target/memory-library-3.0.0.jar`（66 个 `core/*` class + `memory.properties`）。
 
 ### 5.3 运行示例
 
@@ -244,10 +244,10 @@ scripts/             验收、快速验证、静态巡检、覆盖率门禁
 
 | 项 | 结果 |
 |---|---|
-| `mvn clean verify` | 通过（65 个 core class） |
-| JUnit | 21 项，0 失败 / 0 错误 / 0 跳过 |
-| 核心行覆盖率 | 87.88%（门槛 70%） |
-| `core.rules` 分支覆盖率 | 81.18%（门槛 80%） |
+| `mvn clean verify` | 通过（66 个 core class） |
+| JUnit | 23 项，0 失败 / 0 错误 / 0 跳过 |
+| 核心行覆盖率 | 88.53%（门槛 70%） |
+| `core.rules` 分支覆盖率 | 80.46%（门槛 80%） |
 
 本地实现与自动化测试已完成。**真实服务器接入与线上冒烟未经验证**，参数为工程初值、未经剧情集标定。详见 [KNOWN-LIMITS.md](KNOWN-LIMITS.md)。
 

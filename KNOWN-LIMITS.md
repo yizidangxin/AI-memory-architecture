@@ -23,8 +23,8 @@
 
 ## 本地验证范围（最近一次）
 
-- `mvn clean verify` 通过；21 项测试，0 失败、0 错误、0 跳过；jar 含 65 个 `core/*` class。
-- JaCoCo 核心行覆盖 87.88%，`core.rules` 分支覆盖 81.18%。
+- `mvn clean verify` 通过；23 项测试，0 失败、0 错误、0 跳过；jar 含 66 个 `core/*` class。
+- JaCoCo 核心行覆盖 88.53%，`core.rules` 分支覆盖 80.46%。
 - `FakeServerAdapter` 本地编译运行通过，但使用假身份与假授权策略。
 
 ## 上线前必须做
