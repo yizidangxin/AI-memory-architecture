@@ -9,7 +9,7 @@
 
   <name>Memory Library</name>
   <description>Evidence-traceable memory store: derived state is recomputed, writes are candidate-gated, and the generator can only propose.</description>
-  <url>https://github.com/OWNER/AI-memory-library</url>
+  <url>https://github.com/yizidangxin/AI-memory-library</url>
 
   <licenses>
     <license>
@@ -21,15 +21,15 @@
 
   <developers>
     <developer>
-      <id>OWNER</id>
-      <name>OWNER</name>
+      <id>yizidangxin</id>
+      <name>yizidangxin</name>
     </developer>
   </developers>
 
   <scm>
-    <connection>scm:git:git://github.com/OWNER/AI-memory-library.git</connection>
-    <developerConnection>scm:git:ssh://github.com/OWNER/AI-memory-library.git</developerConnection>
-    <url>https://github.com/OWNER/AI-memory-library</url>
+    <connection>scm:git:git://github.com/yizidangxin/AI-memory-library.git</connection>
+    <developerConnection>scm:git:ssh://github.com/yizidangxin/AI-memory-library.git</developerConnection>
+    <url>https://github.com/yizidangxin/AI-memory-library</url>
   </scm>
 
   <!-- The tree keeps the flat src/ and test/ layout; do not "fix" it into the Maven
