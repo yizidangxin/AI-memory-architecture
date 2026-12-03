@@ -1,0 +1,88 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['21']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Build and test
+        run: mvn -B -q clean verify
+
+      - name: Summarize test results
+        if: always()
+        run: |
+          if [ -d target/surefire-reports ]; then
+            total=0; failures=0; errors=0; skipped=0
+            for f in target/surefire-reports/TEST-*.xml; do
+              [ -e "$f" ] || continue
+              total=$((total + $(grep -o 'tests="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)))
+              failures=$((failures + $(grep -o 'failures="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)))
+              errors=$((errors + $(grep -o 'errors="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)))
+              skipped=$((skipped + $(grep -o 'skipped="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)))
+            done
+            {
+              echo "| JUnit | value |"
+              echo "|---|---:|"
+              echo "| tests | $total |"
+              echo "| failures | $failures |"
+              echo "| errors | $errors |"
+              echo "| skipped | $skipped |"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "JUnit tests=$total failures=$failures errors=$errors skipped=$skipped"
+          fi
+
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-jdk${{ matrix.java }}
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
+  coverage:
+    name: coverage gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run tests with JaCoCo
+        run: mvn -B -q clean verify
+
+      - name: Enforce coverage gates
+        run: python3 scripts/coverage_gate.py target/site/jacoco/jacoco.csv
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: ignore

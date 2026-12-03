@@ -1,0 +1,72 @@
+name: Bug report
+description: 报告可复现的问题
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        安全问题请勿在此提交，见 [SECURITY.md](../blob/main/SECURITY.md)。
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / commit
+      placeholder: 3.0.0 或 commit sha
+    validations:
+      required: true
+
+  - type: input
+    id: java
+    attributes:
+      label: Java 版本
+      description: 输出 `java -version`
+      placeholder: openjdk 21.0.13
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 能稳定复现的最小步骤，最好是一个 JUnit 用例
+      placeholder: |
+        1. mvn -q clean verify
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 附完整异常栈或日志
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      multiple: true
+      options:
+        - core.api
+        - core.store
+        - core.rules
+        - core.retrieve
+        - core.candidate
+        - core.express
+        - core.growth
+        - core.hint
+        - core.relay
+        - core.audit
+        - core.config
+        - config
+        - scripts
+        - docs

@@ -1,0 +1,30 @@
+# 更新记录
+
+## 3.0.0 清理与去业务化
+
+- **移除全部角色与世界观内容**：删除 `data/furina_seed.json`，改为 `data/seed.example.json`（仅格式示例，中性内容）。
+- **解除源码硬编码**：`MemoryManager` / `MemoryStore` 无参构造默认 `npcId` 由 `"furina"` 改为 `"default"`；`MemoryWriter` 的说话人前缀、`GrowthEngine` 的主题占位、`SessionDigest` 的人称标签、`BehaviorHintPolicy` 的白名单类目、`ContextComposer` 的分节标题全部改为中性或可配置。
+- **新增 `core.config.Labels`**：集中提供 `userLabel` / `assistantLabel` / `userPrefix` / `assistantPrefix` / `subjectFallback`，由配置注入。
+- **`MemoryConfig` 新增 `text()` 与 `list()`**：支持文本与逗号分隔列表参数，空值回退到默认值。
+- **新增配置项**：`label.*`、`tag.dictionary`、`session.stopTags`、`hint.allowedCategories`、`dream.tag`、`dream.textTemplate`。
+- **修复 `ConfirmationService` 前缀剥离**：改为按配置的前缀名编译正则，不再硬编码中文前缀。
+- **修复 `SessionDigest` 做梦回退**：未配置分词词典时改用摘要首句作为关键词，避免完全无法做梦。
+- **删除冗余交付文件**：`ACCEPTANCE-REPORT.md`、`TEST-REPORT.md`、`PERFORMANCE-REPORT.md`、`DELIVERY-CHECKLIST.md`、`改造说明.md`、`工程说明.txt`、`README_原版.md`、vendored `build-dependency-gson-2.15.0.jar`，以及 `build/`、`target/` 构建产物。
+- **脚本去本地依赖**：`verify.ps1` / `acceptance.ps1` / `inspect.ps1` 不再依赖 `build/tools` 与 `build/m2`，改为 `PATH` 上的 Maven 与 `~/.m2/repository`。
+- **README 重写**：改为纯技术文档，含架构摘要、构建、运行、接入方案与基本使用流程。
+- 测试 21 项全部通过；核心行覆盖 87.88%，`core.rules` 分支覆盖 81.18%。
+
+### 不兼容变更
+
+- `data/furina_seed.json` 已删除。使用方需提供自己的种子文件，格式见 `data/seed.example.json`。
+- 未配置 `tag.dictionary` 时，原文层不再自动打标签。
+- 未配置 `hint.allowedCategories` 时，默认类目为 `naming-preference` / `interaction-habit` / `tone-preference`。
+- `npcId` 默认值由 `"furina"` 改为 `"default"`；依赖默认值的存量数据目录名会变化。
+
+## 3.0.0（schema v3）
+
+- Java 21 + Maven；Gson 2.15.0，JUnit 5 仅用于测试。
+- 分区 JSON；加入候选校验、依据追踪、扫描式删除/失效、历史召回、虚构内容隔离。
+- 加入检索与上下文预算、成长候选、行为提示生命周期、表达资格/冷却、转述契约、后台快照整理和四类审计。
+
+schemaVersion 为 v3。没有旧数据迁移需求，未实现 v1/v2 自动转换；损坏或不支持的数据须诊断并拒绝覆盖。

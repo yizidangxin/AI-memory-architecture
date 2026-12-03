@@ -1,0 +1,30 @@
+# ---- Build output ----
+target/
+build/
+out/
+*.class
+
+# ---- Vendored / fetched binaries ----
+build-dependency-gson-*.jar
+
+# ---- Runtime data written by tests, examples and the acceptance harness ----
+build/testdata/
+build/fake-data/
+build/acceptance-data/
+build/reports/
+**/*.writer.lock
+**/*.json.tmp
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Logs ----
+*.log

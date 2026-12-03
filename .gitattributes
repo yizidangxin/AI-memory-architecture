@@ -1,0 +1,19 @@
+# Normalize line endings so Windows and Linux checkouts behave the same.
+* text=auto
+
+# Source and docs are UTF-8 text; keep them LF in the repository.
+*.java       text eol=lf
+*.md         text eol=lf
+*.txt        text eol=lf
+*.json       text eol=lf
+*.yml        text eol=lf
+*.xml        text eol=lf
+*.properties text eol=lf
+
+# PowerShell scripts may be invoked by Windows PowerShell 5.1; keep CRLF there.
+*.ps1        text eol=crlf
+
+# Python helper runs on Linux CI; LF.
+*.py         text eol=lf
+
+*.jar        binary

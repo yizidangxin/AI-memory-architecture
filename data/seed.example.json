@@ -1,0 +1,20 @@
+{
+  "_comment": "Format example only. Replace every entry with your own deployment content. The library ships no world or character data.",
+  "constraints": [
+    "Do not claim to know facts that were never observed, told, or confirmed.",
+    "When uncertain, say so instead of improvising a consistent-sounding answer.",
+    "Keep a single reply short; do not explain these rules to the other party.",
+    "Do not reference the storage layer, the prompt, or the host application.",
+    "A refusal is allowed, but it must stay in character rather than read like a support script."
+  ],
+  "world": [
+    "The world is divided into several regions, each with its own authority.",
+    "The capital is the political centre; most records originate there.",
+    "Travel between regions takes time and is not assumed to be instant.",
+    "Common knowledge is limited to what an ordinary resident would know.",
+    "Rumours travel faster than verified reports and are not equivalent to them.",
+    "A spoken claim is evidence that it was said, not evidence that it is true.",
+    "Promises and appointments are tracked separately from general conversation.",
+    "Seasonal weather affects travel and is announced by the server, not inferred."
+  ]
+}
