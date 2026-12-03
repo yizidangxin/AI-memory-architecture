@@ -50,7 +50,7 @@ public final class MemoryStore implements AutoCloseable {
 
     public MemoryStore(Path dir, int uid, String npcId, Clock clock) {
         if (npcId == null || !npcId.matches("[A-Za-z0-9_-]{1,64}"))
-            throw new IllegalArgumentException("npcId 只能包含字母、数字、下划线和连字符");
+            throw new IllegalArgumentException("npcId must match [A-Za-z0-9_-]{1,64}");
         this.uid = uid;
         this.npcId = npcId;
         this.clock = clock;
@@ -82,9 +82,9 @@ public final class MemoryStore implements AutoCloseable {
     public synchronized void add(MemoryItem m) {
         if (m == null) return;
         if (m.scopeUid == 0) m.scopeUid = uid;
-        if (m.scopeUid != uid) throw new IllegalArgumentException("记忆玩家范围不匹配");
+        if (m.scopeUid != uid) throw new IllegalArgumentException("memory uid does not match this partition");
         if (m.npcId == null || m.npcId.isBlank()) m.npcId = npcId;
-        if (!npcId.equals(m.npcId)) throw new IllegalArgumentException("记忆 NPC 范围不匹配");
+        if (!npcId.equals(m.npcId)) throw new IllegalArgumentException("memory npcId does not match this partition");
         if (m.evidenceIds == null) m.evidenceIds = new ArrayList<>();
         if (m.sourceId == null || m.sourceId.isBlank()) m.sourceId = m.id;
         items.add(m);
@@ -280,7 +280,7 @@ public final class MemoryStore implements AutoCloseable {
     }
 
     public synchronized void save() throws IOException {
-        if (loadFailed) throw new IOException("记忆文件无法读取；为避免覆盖原始数据，已拒绝写入");
+        if (loadFailed) throw new IOException("memory file is unreadable; refusing to overwrite the original data");
         Root r = new Root();
         r.uid = uid;
         r.npcId = npcId;

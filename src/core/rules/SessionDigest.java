@@ -72,7 +72,7 @@ public final class SessionDigest {
                 int pruned = pruneRaw();
                 MemoryObservability.emit(auditSink, MemoryObservability.Kind.FILTER, Long.toString(sessionId),
                         "duplicate-session-snapshot", (System.nanoTime() - started) / 1_000_000, 0, 0, 0, "summary");
-                return "本会话已整理，跳过重复生成；清理原文 " + pruned + " 条";
+                return "session already consolidated; skipped regeneration, pruned " + pruned + " raw items";
             }
         }
 
@@ -84,7 +84,7 @@ public final class SessionDigest {
         }
         if (raw.isEmpty()) {
             int pruned = pruneRaw();
-            return "无本会话原文，仅清理 " + pruned + " 条";
+            return "no raw items for this session; pruned " + pruned;
         }
 
         String summary = summarize(raw);
@@ -123,13 +123,13 @@ public final class SessionDigest {
         }
 
         CandidateValidator.Result committed = candidateCommitter.submitBatch(candidates);
-        if (!committed.accepted()) return "后台候选被拒绝：" + committed.reason();
+        if (!committed.accepted()) return "background candidate rejected: " + committed.reason();
 
         int pruned = pruneRaw();
         MemoryObservability.emit(auditSink, MemoryObservability.Kind.INJECTION, Long.toString(sessionId),
                 "background-consolidation", (System.nanoTime() - started) / 1_000_000, raw.size(), 0, 0, "summary");
-        return "摘要 " + summary.length() + " 字 / 做梦 " + (dreamed ? 1 : 0)
-                + " 条 / 清理原文 " + pruned + " 条";
+        return "summary " + summary.length() + " chars / dream " + (dreamed ? 1 : 0)
+                + " / pruned " + pruned + " raw items";
     }
 
     /** 抽取式摘要：按 token 频次 × 重要度选句。 */

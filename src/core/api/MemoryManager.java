@@ -140,7 +140,7 @@ public final class MemoryManager implements MemoryApi, AutoCloseable {
 
     public synchronized void load() {
         if (authenticatedIdentity != null) try { store.acquireWriterLock(); }
-        catch (IOException error) { throw new java.io.UncheckedIOException("分区写锁获取失败", error); }
+        catch (IOException error) { throw new java.io.UncheckedIOException("failed to acquire the partition write lock", error); }
         store.load();
     }
 
@@ -182,7 +182,7 @@ public final class MemoryManager implements MemoryApi, AutoCloseable {
             int purged = thoughts.purge(now);
             store.save();
             dirty = false;
-            return report + " / 归档淡出原文 " + archived + " 条 / 清念头 " + purged + " 条";
+            return report + " / archived " + archived + " faded raw items / purged " + purged + " thoughts";
         });
     }
 
@@ -211,7 +211,7 @@ public final class MemoryManager implements MemoryApi, AutoCloseable {
             store.save();
             dirty = false;
         } catch (IOException error) {
-            throw new java.io.UncheckedIOException("记忆库保存失败", error);
+            throw new java.io.UncheckedIOException("failed to save the memory store", error);
         }
     }
 

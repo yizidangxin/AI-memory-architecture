@@ -146,19 +146,19 @@ final class RuleLifecycleTest {
     @Test void digestIsIdempotentAndArchivesInsteadOfDanglingEvidence() throws Exception {
         MemoryStore store = new MemoryStore(Files.createTempDirectory("digest-rules-"), 104, "npc-a", () -> 10_000L);
         SessionDigest digest = new SessionDigest(store, 10, 2, () -> 10_000L, event -> {});
-        assertTrue(digest.consolidate(1, 10_000L).startsWith("无本会话原文"));
+        assertTrue(digest.consolidate(1, 10_000L).startsWith("no raw items for this session"));
         for (int i = 0; i < 12; i++) {
             MemoryItem raw = MemoryItem.of(MemoryLayer.L8_RAW, "raw topic " + i, .5, 1_000L + i, "topic", "the user");
             raw.scopeUid = 104; raw.npcId = "npc-a"; raw.sessionId = 2;
             raw.sourceType = MemoryItem.SourceType.PLAYER_STATEMENT; store.add(raw);
         }
         String first = digest.consolidate(2, 10_000L);
-        assertTrue(first.contains("做梦 1 条"));
+        assertTrue(first.contains("dream 1"));
         assertEquals(2, store.of(MemoryLayer.L8_RAW).stream().filter(item -> item.lifecycle == MemoryItem.Lifecycle.ARCHIVED).count());
-        assertTrue(digest.consolidate(2, 10_000L).contains("跳过重复生成"));
+        assertTrue(digest.consolidate(2, 10_000L).contains("skipped regeneration"));
         MemoryItem prior = MemoryItem.of(MemoryLayer.L7_SUMMARY, "existing", .5, 10_000L);
         prior.sessionId = 3; store.add(prior);
-        assertTrue(digest.consolidate(3, 10_000L).contains("跳过重复生成"));
+        assertTrue(digest.consolidate(3, 10_000L).contains("skipped regeneration"));
     }
 
     @Test void backgroundWorkerIsSingleShotAndRejectsStaleSnapshots() throws Exception {
