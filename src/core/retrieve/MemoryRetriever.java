@@ -1,13 +1,8 @@
 package core.retrieve;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
+import core.model.MemoryItem;
+import core.model.MemoryLayer;
+import core.rules.MemoryTuning;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;

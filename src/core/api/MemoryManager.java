@@ -1,25 +1,35 @@
 package core.api;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import core.audit.AuditSink;
+import core.audit.MemoryObservability;
 import core.auth.Clock;
 import core.auth.Identity;
 import core.auth.IdentityProvider;
 import core.auth.RelayPolicy;
 import core.auth.VisibilityPolicy;
-import core.audit.AuditSink;
-import core.hint.BehaviorHintPolicy;
+import core.candidate.CandidateValidator;
+import core.express.FunctionalReminderPolicy;
+import core.express.ThoughtPool;
+import core.growth.GrowthEngine;
+import core.model.MemoryCandidate;
+import core.model.MemoryItem;
+import core.model.MemoryLayer;
 import core.relay.RelayService;
+import core.retrieve.ContextComposer;
+import core.retrieve.MemoryRetriever;
+import core.rules.BackgroundMaintenanceWorker;
+import core.rules.ConfirmationService;
+import core.rules.MemoryTuning;
+import core.rules.SessionDigest;
+import core.store.CandidateCommitter;
+import core.store.EventWriter;
+import core.store.MemoryStore;
+import core.store.MemoryWriter;
+import core.store.SeedImporter;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Server adapter facade. Identity-bound production construction is preferred. */
 public final class MemoryManager implements MemoryApi, AutoCloseable {

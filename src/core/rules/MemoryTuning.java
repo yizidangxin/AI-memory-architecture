@@ -1,14 +1,7 @@
 package core.rules;
 
 import core.config.MemoryConfig;
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
+
 /**
  * 全库参数集中定义。
  *

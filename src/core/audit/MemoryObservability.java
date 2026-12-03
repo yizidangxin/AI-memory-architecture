@@ -1,16 +1,8 @@
 package core.audit;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
-import java.util.logging.Logger;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.logging.Logger;
 
 /** Four compact event classes; logs identifiers and decisions, never memory text. */
 public final class MemoryObservability {

@@ -1,22 +1,22 @@
 package core.rules;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
+import core.audit.AuditSink;
+import core.audit.MemoryObservability;
+import core.auth.Clock;
+import core.candidate.CandidateValidator;
+import core.config.MemoryConfig;
+import core.model.MemoryCandidate;
+import core.model.MemoryItem;
+import core.model.MemoryLayer;
+import core.retrieve.MemoryRetriever;
+import core.store.CandidateCommitter;
+import core.store.MemoryStore;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import core.auth.Clock;
-import core.model.MemoryCandidate;
-import core.store.CandidateCommitter;
 
 /**
  * 会话整理 —— 对应"睡眠 / 做梦"（后台维护，不代表 NPC 真的睡着）。

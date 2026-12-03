@@ -1,13 +1,6 @@
 package core.rules;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
+import core.model.MemoryItem;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

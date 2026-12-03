@@ -1,14 +1,17 @@
 package core.retrieve;
 
+import core.audit.AuditSink;
+import core.audit.MemoryObservability;
 import core.auth.Identity;
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
+import core.auth.VisibilityPolicy;
+import core.express.ExpressionPolicy;
+import core.express.ExpressionSelector;
+import core.express.FunctionalReminderPolicy;
+import core.express.ThoughtPool;
+import core.model.MemoryItem;
+import core.model.MemoryLayer;
+import core.rules.MemoryTuning;
+import core.store.MemoryStore;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

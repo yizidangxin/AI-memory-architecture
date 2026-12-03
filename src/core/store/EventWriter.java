@@ -1,14 +1,13 @@
 package core.store;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
 import core.auth.Clock;
+import core.candidate.CandidateValidator;
+import core.express.ThoughtPool;
+import core.model.MemoryCandidate;
+import core.model.MemoryItem;
+import core.model.MemoryLayer;
+import core.retrieve.MemoryRetriever;
+
 /** Writes server-confirmed facts and already-authorized relay events. */
 public final class EventWriter {
     private final MemoryStore store;

@@ -1,13 +1,7 @@
 package core.model;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
+import core.rules.MemoryTuning;
+
 /**
  * 九层记忆架构（L0 → L8）。
  *

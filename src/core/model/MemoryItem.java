@@ -1,18 +1,11 @@
 package core.model;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
+import core.auth.Clock;
+import core.rules.MemoryTuning;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import core.auth.Clock;
 
 /** 一条记忆。所有字段都可序列化，便于 JSON 落盘。 */
 public final class MemoryItem {

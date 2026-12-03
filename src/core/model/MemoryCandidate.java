@@ -1,13 +1,5 @@
 package core.model;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
 import java.util.ArrayList;
 import java.util.List;
 

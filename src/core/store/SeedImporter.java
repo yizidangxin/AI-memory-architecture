@@ -1,14 +1,9 @@
 package core.store;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
 import core.auth.Clock;
+import core.config.MemoryConfig;
+import core.model.MemoryItem;
+import core.model.MemoryLayer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;

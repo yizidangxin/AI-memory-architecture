@@ -1,15 +1,11 @@
 package core.candidate;
 
-import core.model.*;
-import core.store.*;
-import core.rules.*;
-import core.retrieve.*;
-import core.candidate.*;
-import core.express.*;
-import core.audit.*;
-import core.api.*;
 import core.hint.BehaviorHintPolicy;
 import core.model.MemoryCandidate;
+import core.model.MemoryItem;
+import core.model.MemoryLayer;
+import core.store.MemoryStore;
+
 /** Program-side validation. Model output is data only and never chooses scope or permissions. */
 public final class CandidateValidator {
     public record Result(boolean accepted, String reason) {}
