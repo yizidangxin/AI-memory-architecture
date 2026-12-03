@@ -18,7 +18,17 @@
 - **修复验收脚本的覆盖率口径**：`acceptance.ps1` 原先删除 surefire 产出的 `jacoco.exec`，改用硬编码的四个类重新测量，导致清单外的测试不被计入（新增 `RelayServiceTest` 后即漏报）。现改为直接使用 `pom.xml` 绑定的 JaCoCo 数据，两条门禁口径统一。
 - **示例可运行**：新增 `examples` Maven profile 编译 `integration/`；此前文档给出的运行命令会抛 `ClassNotFoundException`。
 - **脚本 Maven 解析**：`verify.ps1` / `acceptance.ps1` 支持 `MAVEN_HOME` / `M2_HOME` 回退，不再强制要求 `mvn` 在 `PATH` 上。
-- 测试 23 项全部通过；核心行覆盖 88.53%，`core.rules` 分支覆盖 80.46%。
+- 测试 31 项全部通过；核心行覆盖 89.14%，`core.rules` 分支覆盖 80.68%。
+
+## 接入反馈修复（3.0.1）
+
+依据服务器接入实测反馈修复，其中第一条是库自身的 API 缺陷。
+
+- **新增 `MemoryApi.recentTurns(int)`**（重要）：库一直保存 L8 原文，却没有对外提供"最近 N 轮对话"的读取接口。接入方因此无法把对话历史放进 prompt，导致每轮模型输入几乎相同、回复高度重复。新增 `core.model.ConversationTurn` 记录类型与 `MemoryManager.recentTurns`，按时间正序返回最近若干轮，自动剥离说话人前缀，未配对的单边发言保留为半填空轮。
+- **`Labels` 新增前缀剥离**：`stripUserPrefix` / `stripAssistantPrefix`，供历史渲染使用。
+- **审计 logger 改名**：`MemoryObservability` 的 logger 由 `ainpc.memory` 改为 `core.memory`，去除遗留命名耦合。注意：`auditSink` 传 null 时库会回退到该 JUL logger，而不是完全静默；接入方若未见审计输出，应检查日志框架是否放行了 `core.memory`。
+- **重复摘要不再算失败**：会话摘要与已有 ACTIVE 记录文本相同时，`SessionDigest` 原返回 `background candidate rejected: duplicate-active-record`，读起来像故障。现改为 `summary already present; skipped duplicate` 并照常清理原文；其他拒绝原因仍按失败返回。
+- **`inspect.ps1` 去遗留检查**：原检查写死 `src/ainpc` 与 jar 内 `ainpc/` 前缀，改为通用规则（`src` 下只允许 `core` 包；jar 内不得有 `core/` 以外的 class）。删除原工程遗留的空目录 `src/ainpc/memory`。
 
 ### 不兼容变更
 

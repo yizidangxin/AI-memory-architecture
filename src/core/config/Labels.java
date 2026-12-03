@@ -36,4 +36,29 @@ public final class Labels {
     public static String subjectFallback() {
         return MemoryConfig.text("label.subjectFallback", "user");
     }
+
+    /**
+     * Removes a leading {@code "<speaker>: "} or {@code "<speaker>："} prefix.
+     * Returns the input unchanged when it carries no matching prefix.
+     */
+    public static String stripUserPrefix(String text) {
+        return strip(text, userLabel());
+    }
+
+    /** Removes the assistant prefix, mirroring {@link #stripUserPrefix}. */
+    public static String stripAssistantPrefix(String text) {
+        return strip(text, assistantLabel());
+    }
+
+    private static String strip(String text, String speaker) {
+        if (text == null || speaker == null || speaker.isBlank()) return text == null ? "" : text;
+        String trimmed = text.stripLeading();
+        if (!trimmed.regionMatches(true, 0, speaker, 0, speaker.length())) return text;
+        String rest = trimmed.substring(speaker.length());
+        rest = rest.stripLeading();
+        if (!rest.isEmpty() && (rest.charAt(0) == ':' || rest.charAt(0) == '：')) {
+            return rest.substring(1).stripLeading();
+        }
+        return text;
+    }
 }

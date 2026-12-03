@@ -123,7 +123,15 @@ public final class SessionDigest {
         }
 
         CandidateValidator.Result committed = candidateCommitter.submitBatch(candidates);
-        if (!committed.accepted()) return "background candidate rejected: " + committed.reason();
+        if (!committed.accepted()) {
+            // An identical summary already active means this session produced nothing new; that is
+            // an expected no-op, not a failure. Any other reason is a real rejection.
+            if ("duplicate-active-record".equals(committed.reason())) {
+                int prunedDuplicate = pruneRaw();
+                return "summary already present; skipped duplicate, pruned " + prunedDuplicate + " raw items";
+            }
+            return "background candidate rejected: " + committed.reason();
+        }
 
         int pruned = pruneRaw();
         MemoryObservability.emit(auditSink, MemoryObservability.Kind.INJECTION, Long.toString(sessionId),

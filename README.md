@@ -100,7 +100,7 @@ DRAFT → ACTIVE → RETIRED
 mvn clean verify
 ```
 
-产物：`target/memory-library-3.0.0.jar`（66 个 `core/*` class + `memory.properties`）。
+产物：`target/memory-library-3.0.0.jar`（67 个 `core/*` class + `memory.properties`）。
 
 ### 5.3 运行示例
 
@@ -170,18 +170,23 @@ mem.load();
 mem.startSession(identity);
 
 mem.recordTurn(playerInput, reply);                 // 保留原始证据
+
 String block = mem.contextBlock(query, 900);        // 组装注入内容；检索不可用则返回空
-// ... 调用模型 ...
+List<ConversationTurn> recent = mem.recentTurns(6); // 最近 6 轮对话，供 prompt 使用
+
+// ... 调用模型（prompt = 记忆块 + 最近对话 + 本轮输入）...
 CandidateValidator.Result r = mem.submitCandidate(candidate);  // 模型输出经此校验
 mem.endSession();                                   // 下线：摘要 + 梦 + 清理 + 落盘
 ```
+
+> **只注入记忆块是不够的。** 记忆块回答"记得什么"，不回答"刚才聊到哪"。若 prompt 每轮只有记忆块而它本身变化不大，模型输入近乎恒定，输出必然重复——提高 temperature 也无法补救，它只增加随机性、不增加信息量。详见 [INTEGRATION.md](INTEGRATION.md)。
 
 ### 6.4 基本使用流程
 
 ```
 1. 启动     new MemoryManager(dir, identity, clock, auditSink) → load()
 2. 会话     startSession(identity)
-3. 每轮     contextBlock() → 调模型 → recordTurn() → submitCandidate()
+3. 每轮     contextBlock() + recentTurns() → 调模型 → recordTurn() → submitCandidate()
 4. 事件     recordServerEvent() / recordSocialTransmission()
 5. 下线     endSession() → 后台整理（摘要 + 梦 + 清理）
 6. 诊断     stats() / recall() / recallHistory()
@@ -251,10 +256,10 @@ scripts/             验收、快速验证、静态巡检、覆盖率门禁
 
 | 项 | 结果 |
 |---|---|
-| `mvn clean verify` | 通过（66 个 core class） |
-| JUnit | 23 项，0 失败 / 0 错误 / 0 跳过 |
-| 核心行覆盖率 | 88.53%（门槛 70%） |
-| `core.rules` 分支覆盖率 | 80.46%（门槛 80%） |
+| `mvn clean verify` | 通过（67 个 core class） |
+| JUnit | 31 项，0 失败 / 0 错误 / 0 跳过 |
+| 核心行覆盖率 | 89.14%（门槛 70%） |
+| `core.rules` 分支覆盖率 | 80.68%（门槛 80%） |
 
 本地实现与自动化测试已完成。**真实服务器接入与线上冒烟未经验证**，参数为工程初值、未经剧情集标定。详见 [KNOWN-LIMITS.md](KNOWN-LIMITS.md)。
 

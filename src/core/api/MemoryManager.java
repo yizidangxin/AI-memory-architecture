@@ -11,6 +11,7 @@ import core.candidate.CandidateValidator;
 import core.express.FunctionalReminderPolicy;
 import core.express.ThoughtPool;
 import core.growth.GrowthEngine;
+import core.model.ConversationTurn;
 import core.model.MemoryCandidate;
 import core.model.MemoryItem;
 import core.model.MemoryLayer;
@@ -294,6 +295,45 @@ public synchronized boolean confirm(String memoryId, String evidenceId, Confirma
     /** 明确历史追问：允许查看归档或失效历史，仍受分区、未来生效和硬过期限制。 */
     public synchronized List<MemoryItem> recallHistory(String query, int k) {
         return MemoryRetriever.topK(store.all(), query, k, clock.nowMs(), true);
+    }
+
+    /**
+     * Recent raw exchanges, oldest first. Pairing relies on the configured speaker prefixes,
+     * so an unpaired line (for example a player turn without a recorded reply) is kept as a
+     * half-filled turn rather than dropped.
+     */
+    @Override public synchronized List<ConversationTurn> recentTurns(int turns) {
+        if (turns <= 0) return List.of();
+        List<MemoryItem> raw = new ArrayList<>();
+        for (MemoryItem item : store.of(MemoryLayer.L8_RAW)) {
+            if (item.lifecycle != MemoryItem.Lifecycle.ACTIVE) continue;
+            if (item.fictional || item.informationType == MemoryItem.InformationType.FICTION) continue;
+            if (item.text == null || item.text.isBlank()) continue;
+            raw.add(item);
+        }
+        if (raw.isEmpty()) return List.of();
+        raw.sort((left, right) -> Long.compare(left.createdMs, right.createdMs));
+
+        // Keep enough raw records to fill the requested turns, then fold them into exchanges.
+        int window = Math.min(raw.size(), turns * 2);
+        List<ConversationTurn> result = new ArrayList<>();
+        String pendingUser = null;
+        for (MemoryItem item : raw.subList(raw.size() - window, raw.size())) {
+            String user = core.config.Labels.stripUserPrefix(item.text);
+            String assistant = core.config.Labels.stripAssistantPrefix(item.text);
+            boolean isUser = !user.equals(item.text);
+            boolean isAssistant = !assistant.equals(item.text);
+            if (isUser) {
+                if (pendingUser != null) result.add(new ConversationTurn(pendingUser, ""));
+                pendingUser = user;
+            } else if (isAssistant && pendingUser != null) {
+                result.add(new ConversationTurn(pendingUser, assistant));
+                pendingUser = null;
+            }
+        }
+        if (pendingUser != null) result.add(new ConversationTurn(pendingUser, ""));
+        while (result.size() > turns) result.remove(0);
+        return result;
     }
 
     public synchronized int deleteMemory(String id) {

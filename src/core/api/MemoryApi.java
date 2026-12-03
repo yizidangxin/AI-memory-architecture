@@ -2,6 +2,7 @@ package core.api;
 
 import core.auth.Identity;
 import core.candidate.CandidateValidator;
+import core.model.ConversationTurn;
 import core.model.MemoryCandidate;
 import core.model.MemoryItem;
 import java.util.List;
@@ -28,6 +29,16 @@ public interface MemoryApi {
 
     /** Retrieve historical memories within the same identity partition and temporal hard limits. */
     List<MemoryItem> recallHistory(String query, int limit);
+
+    /**
+     * The most recent {@code turns} exchanges of this session, oldest first.
+     *
+     * <p>Intended for prompt construction: a reply generated from an unchanging prompt is
+     * necessarily an unchanging reply, so callers need the recent dialogue and not only the
+     * retrieved memories. Reads the raw layer directly and does not rank, filter by relevance
+     * or reinforce anything.
+     */
+    List<ConversationTurn> recentTurns(int turns);
 
     /** Delete the specified evidence and dependent records; reject requests outside the bound identity partition. */
     int requestDelete(int uid, String npcId, String evidenceId, String reason);

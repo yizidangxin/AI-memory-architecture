@@ -19,7 +19,7 @@
 
 | 产物 | 路径 | 说明 |
 |---|---|---|
-| jar | `target/memory-library-3.0.0.jar` | 66 个 `core/*` class + `memory.properties`，不含 vendored 依赖 |
+| jar | `target/memory-library-3.0.0.jar` | 67 个 `core/*` class + `memory.properties`，不含 vendored 依赖 |
 | 测试报告 | `target/surefire-reports/` | JUnit 结果 |
 | 覆盖率 | `target/site/jacoco/` | JaCoCo HTML + CSV |
 | 示例类 | `target/classes/integration/` | 仅在 `-Pexamples` 时编译，不进 jar |

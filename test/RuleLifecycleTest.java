@@ -161,6 +161,28 @@ final class RuleLifecycleTest {
         assertTrue(digest.consolidate(3, 10_000L).contains("skipped regeneration"));
     }
 
+    @Test void anIdenticalSummaryFromALaterSessionIsABenignNoOp() throws Exception {
+        MemoryStore store = new MemoryStore(Files.createTempDirectory("digest-duplicate-"), 106, "npc-a", () -> 10_000L);
+        SessionDigest digest = new SessionDigest(store, 10, 2, () -> 10_000L, event -> {});
+
+        // Session 1 and session 2 carry the same lines, so their extractive summaries collide.
+        for (long session : new long[] {1L, 2L}) {
+            for (int i = 0; i < 4; i++) {
+                MemoryItem raw = MemoryItem.of(MemoryLayer.L8_RAW, "same line " + i, .5, 1_000L + i, "topic");
+                raw.scopeUid = 106; raw.npcId = "npc-a"; raw.sessionId = session;
+                raw.sourceType = MemoryItem.SourceType.PLAYER_STATEMENT; store.add(raw);
+            }
+            String report = digest.consolidate(session, 10_000L);
+            if (session == 1L) {
+                assertTrue(report.contains("dream 1"), report);
+            } else {
+                assertTrue(report.startsWith("summary already present"), report);
+                assertTrue(report.contains("skipped duplicate"), report);
+                assertFalse(report.contains("rejected"), "a duplicate summary is not a rejection: " + report);
+            }
+        }
+    }
+
     @Test void backgroundWorkerIsSingleShotAndRejectsStaleSnapshots() throws Exception {
         MemoryStore store = new MemoryStore(Files.createTempDirectory("worker-rules-"), 105, "npc-a", () -> 10L);
         java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();

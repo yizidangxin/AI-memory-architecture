@@ -43,12 +43,13 @@ try {
         }
     }
 
-    # 2. Legacy package must stay empty
-    $legacy = @(Get-ChildItem (Join-Path $root 'src/ainpc') -Recurse -Filter '*.java' -ErrorAction SilentlyContinue)
-    if ($legacy.Count -gt 0) {
-        Add-Error "legacy package still has $($legacy.Count) java file(s) under src/ainpc"
+    # 2. The library must expose a single `core` package; anything else is out of place
+    $unexpected = @(Get-ChildItem (Join-Path $root 'src') -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -ne 'core' })
+    if ($unexpected.Count -gt 0) {
+        Add-Error "unexpected top-level package(s) under src: $($unexpected.Name -join ', ')"
     } else {
-        Add-Check 'legacy-package-empty' 'ok' ''
+        Add-Check 'single-core-package' 'ok' ''
     }
 
     # 3. Compile every source file, resolving gson from the local Maven repository
@@ -88,16 +89,17 @@ try {
         $zip = [System.IO.Compression.ZipFile]::OpenRead($jar)
         try {
             $jarClasses = @($zip.Entries | Where-Object { $_.FullName -match '^core/.*\.class$' }).Count
-            $legacyInJar = @($zip.Entries | Where-Object { $_.FullName -match '^ainpc/' }).Count
+            $outsideCore = @($zip.Entries | Where-Object {
+                $_.FullName -match '\.class$' -and $_.FullName -notmatch '^core/' }).Count
         } finally {
             $zip.Dispose()
         }
+        if ($outsideCore -gt 0) { Add-Error "jar contains $outsideCore class entr(ies) outside core/" }
         if ($classCount -gt 0 -and $jarClasses -ne $classCount) {
             Add-Error "jar/source class mismatch: jar=$jarClasses source=$classCount"
         } else {
             Add-Check 'jar-class-count' 'ok' "$jarClasses core classes"
         }
-        if ($legacyInJar -gt 0) { Add-Error "jar still contains $legacyInJar legacy ainpc entr(ies)" }
 
         $jarTime = (Get-Item $jar).LastWriteTimeUtc
         $newestSource = Get-ChildItem (Join-Path $root 'src') -Recurse -Filter '*.java' |

@@ -7,7 +7,7 @@ import java.util.logging.Logger;
 /** Four compact event classes; logs identifiers and decisions, never memory text. */
 public final class MemoryObservability {
     public enum Kind { RECALL, FILTER, INJECTION, REJECTION }
-    private static final Logger LOG = Logger.getLogger("ainpc.memory");
+    private static final Logger LOG = Logger.getLogger("core.memory");
     private MemoryObservability() {}
     public static void event(Kind kind, String ids, String reason, long elapsedMs, int budgetChars) {
         emit(LOG_SINK, kind, ids, reason, elapsedMs, 0, budgetChars, 0, "");

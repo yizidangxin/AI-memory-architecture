@@ -3,7 +3,7 @@
 ## 上手顺序
 
 1. 读 [README.md](README.md) 与 [ARCHITECTURE.md](ARCHITECTURE.md)。
-2. `mvn -q clean verify`，确认本地能构建、23 项测试全绿。
+2. `mvn -q clean verify`，确认本地能构建、31 项测试全绿。
 3. 读 [ARCHITECTURE.md](ARCHITECTURE.md) 的边界说明后再动代码。
 
 ## 硬性边界
