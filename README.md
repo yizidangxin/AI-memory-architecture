@@ -104,19 +104,26 @@ mvn clean verify
 
 ### 5.3 运行示例
 
-```bash
-mvn -q compile
-mvn -q exec:java -Dexec.mainClass=integration.FakeServerAdapter
-```
-
-或直接用 classpath：
+示例位于 `integration/`，默认不参与构建（避免被打进库 jar）。加 `-Pexamples` 编译：
 
 ```bash
+mvn -q -Pexamples compile
 java -cp "target/classes:$HOME/.m2/repository/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar" \
      integration.FakeServerAdapter
 ```
 
+Windows 下把 classpath 分隔符换成 `;`。
+
 输出为一次完整的八触点流程：认证、发言、服务器事件、转述、上下文组装、候选提交、删除、下线。
+
+性能基准同样需要该 profile：
+
+```bash
+java -Xmx256m -cp "target/classes:$HOME/.m2/repository/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar" \
+     integration.PerformanceBenchmark
+```
+
+它在 10,000 条记录上测量检索、组装、删除与冷加载，输出 JSON 到标准输出。参考值（32 核 / JDK 21.0.13 / 256 MiB 堆）：检索 p95 约 3.7 ms，组装 p95 约 5.0 ms，删除 p95 约 1.3 ms，冷加载约 134 ms。单机数字，不代表生产容量。
 
 ### 5.4 覆盖率
 
